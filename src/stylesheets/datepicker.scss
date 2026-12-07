@@ -89,6 +89,49 @@
       }
     }
   }
+
+  // Set by withFloating when the calendar is wider than the available space:
+  // stack the months (and the time list) in a single column
+  &[data-constrained-width] {
+    .react-datepicker {
+      width: min-content;
+    }
+
+    .react-datepicker__navigation--next--with-time:not(
+      .react-datepicker__navigation--next--with-today-button
+    ) {
+      right: 2px;
+    }
+
+    .react-datepicker__time-container {
+      float: none;
+      clear: both;
+      width: auto;
+      border-left: 0;
+    }
+  }
+
+  // Set by withFloating when the calendar is taller than the available space
+  &[data-constrained-height] .react-datepicker {
+    box-sizing: border-box;
+    max-height: var(--react-datepicker-available-height);
+    overflow-y: auto;
+  }
+
+  // The todayButton time list normally hangs outside the calendar, where it
+  // would be pushed off-screen or clipped by the scrolling calendar
+  &[data-constrained-width],
+  &[data-constrained-height] {
+    .react-datepicker__time-container--with-today-button {
+      position: static;
+      display: block;
+      float: none;
+      clear: both;
+      width: auto;
+      border: 0;
+      border-radius: 0;
+    }
+  }
 }
 
 .react-datepicker__header {
