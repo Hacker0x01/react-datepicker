@@ -489,6 +489,47 @@ describe("DatePicker", () => {
     });
   });
 
+  it("should keep focus on the date input when the refocus timer runs before the next animation frame", async () => {
+    const frames: FrameRequestCallback[] = [];
+    const rafSpy = jest
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((callback) => {
+        frames.push(callback);
+        return frames.length;
+      });
+    const div = document.createElement("div");
+    document.body.appendChild(div);
+    let instance: DatePicker | null = null;
+    render(
+      <DatePicker
+        ref={(node) => {
+          instance = node;
+        }}
+      />,
+      {
+        container: div,
+      },
+    );
+
+    fireEvent.focus(instance!.input!);
+    const today = safeQuerySelector(div, ".react-datepicker__day--today");
+    act(() => {
+      today?.focus();
+    });
+    fireEvent.keyDown(today, getKey(KeyType.Enter));
+
+    await waitFor(() => {
+      expect(instance!.state.preventFocus).toBe(false);
+      expect(document.activeElement).toBe(div.querySelector("input"));
+    });
+    act(() => {
+      frames.splice(0).forEach((callback) => callback(0));
+    });
+
+    expect(document.activeElement).toBe(div.querySelector("input"));
+    rafSpy.mockRestore();
+  });
+
   it("should not close the popper and keep focus on selected date if showTimeSelect is enabled.", async () => {
     const div = document.createElement("div");
     document.body.appendChild(div);
