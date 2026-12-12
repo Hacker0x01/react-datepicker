@@ -631,7 +631,7 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
               focused: skipSetBlur ? prev.focused : false,
             }),
             () => {
-              !skipSetBlur && this.deferBlur();
+              !skipSetBlur && !this.state.preventFocus && this.deferBlur();
 
               this.setState({ inputValue: null });
             },
