@@ -74,6 +74,10 @@ export {
   ReactDatePickerCustomDayNameProps,
 } from "./calendar";
 
+function getCalendarDate(date?: Date | null, timeZone?: TimeZone) {
+  return date && timeZone ? toZonedTime(date, timeZone) : date;
+}
+
 // Compares dates year+month combinations
 function hasPreSelectionChanged(
   date1?: Date | null,
@@ -386,18 +390,31 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
     prevProps: DatePickerProps,
     prevState: DatePickerState,
   ): void {
-    // Update preSelection when selected/startDate prop changes to a different month/year.
-    // This ensures the calendar view updates when dates are programmatically set
-    // (e.g., via "Today" or "This Week" buttons). (Fix for #3367)
+    // Compare and navigate by the month displayed in the calendar (#3367, #6255).
+    const { selected, startDate, selectsRange, timeZone } = this.props;
     if (
-      this.props.selectsRange &&
-      hasPreSelectionChanged(prevProps.startDate, this.props.startDate)
+      prevProps.selected !== selected ||
+      (selectsRange && prevProps.startDate !== startDate) ||
+      prevProps.timeZone !== timeZone
     ) {
-      this.setPreSelection(this.props.startDate);
-    } else if (
-      hasPreSelectionChanged(prevProps.selected, this.props.selected)
-    ) {
-      this.setPreSelection(this.props.selected);
+      const nextStart = getCalendarDate(startDate, timeZone);
+      const nextSelected = getCalendarDate(selected, timeZone);
+      if (
+        selectsRange &&
+        hasPreSelectionChanged(
+          getCalendarDate(prevProps.startDate, prevProps.timeZone),
+          nextStart,
+        )
+      ) {
+        this.setPreSelection(nextStart);
+      } else if (
+        hasPreSelectionChanged(
+          getCalendarDate(prevProps.selected, prevProps.timeZone),
+          nextSelected,
+        )
+      ) {
+        this.setPreSelection(nextSelected);
+      }
     }
     if (
       this.state.monthSelectedIn !== undefined &&
@@ -496,14 +513,10 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
           ? maxDate
           : defaultPreSelection;
 
-    // Convert selected/startDate to zoned time for display if timezone is specified
-    let initialPreSelection = this.props.selectsRange
-      ? this.props.startDate
-      : this.props.selected;
-
-    if (initialPreSelection && timeZone) {
-      initialPreSelection = toZonedTime(initialPreSelection, timeZone);
-    }
+    const initialPreSelection = getCalendarDate(
+      this.props.selectsRange ? this.props.startDate : this.props.selected,
+      timeZone,
+    );
 
     return {
       open: this.props.startOpen || false,
@@ -1740,12 +1753,6 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
 
     // Convert dates to zoned time for calendar display when timeZone is specified
     // This ensures the calendar highlights the correct day in the target timezone
-    const zonedSelected =
-      selected && timeZone ? toZonedTime(selected, timeZone) : selected;
-    const zonedStartDate =
-      startDate && timeZone ? toZonedTime(startDate, timeZone) : startDate;
-    const zonedEndDate =
-      endDate && timeZone ? toZonedTime(endDate, timeZone) : endDate;
     const zonedSelectedDates =
       selectedDates && timeZone
         ? selectedDates.map((date) => toZonedTime(date, timeZone))
@@ -1760,9 +1767,9 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
         {...this.props}
         {...this.state}
         // Override date props with zoned time versions for correct display
-        selected={zonedSelected}
-        startDate={zonedStartDate}
-        endDate={zonedEndDate}
+        selected={getCalendarDate(selected, timeZone)}
+        startDate={getCalendarDate(startDate, timeZone)}
+        endDate={getCalendarDate(endDate, timeZone)}
         selectedDates={zonedSelectedDates}
         setOpen={this.setOpen}
         dateFormat={

@@ -296,6 +296,51 @@ describe("DatePicker with timeZone prop", () => {
     expect(input?.value).toContain("2024-06-15");
   });
 
+  it("updates the visible month when only the zoned selection crosses a month boundary", () => {
+    const picker = (selected: Date) => (
+      <DatePicker inline selected={selected} timeZone="America/New_York" />
+    );
+    const { container, rerender } = render(
+      picker(new Date("2026-01-15T12:00:00Z")),
+    );
+    rerender(picker(new Date("2026-01-01T00:00:00Z")));
+
+    expect(
+      container.querySelector(".react-datepicker__current-month")?.textContent,
+    ).toBe("December 2025");
+  });
+
+  it("updates the visible month when the same instant is displayed in UTC", () => {
+    const selected = new Date("2026-01-01T00:00:00Z");
+    const { container, rerender } = render(
+      <DatePicker inline selected={selected} timeZone="America/New_York" />,
+    );
+    rerender(<DatePicker inline selected={selected} timeZone="UTC" />);
+
+    expect(
+      container.querySelector(".react-datepicker__current-month")?.textContent,
+    ).toBe("January 2026");
+  });
+
+  it("uses the zoned start date when a controlled range changes", () => {
+    const picker = (startDate: Date) => (
+      <DatePicker
+        inline
+        selectsRange
+        startDate={startDate}
+        timeZone="Pacific/Kiritimati"
+      />
+    );
+    const { container, rerender } = render(
+      picker(new Date("2025-11-15T12:00:00Z")),
+    );
+    rerender(picker(new Date("2025-12-31T12:00:00Z")));
+
+    expect(
+      container.querySelector(".react-datepicker__current-month")?.textContent,
+    ).toBe("January 2026");
+  });
+
   it("should handle date selection with timezone", () => {
     const utcDate = new Date("2024-06-15T12:00:00Z");
     let selectedDate: Date | null = null;
