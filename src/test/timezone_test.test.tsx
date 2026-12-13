@@ -118,6 +118,19 @@ describe("Timezone utility functions", () => {
       expect(result).toBe("2024-06-15 12:00");
     });
 
+    it.each([
+      ["YYYY", "2024"],
+      ["D", "365"],
+    ])(
+      "should support the additional %s token in the target zone",
+      (token, expected) => {
+        const date = new Date("2024-01-01T02:00:00Z");
+        expect(formatInTimeZone(date, token, "America/New_York")).toBe(
+          expected,
+        );
+      },
+    );
+
     it("should format date in different timezones", () => {
       // Europe/London (BST in June, UTC+1)
       const londonResult = formatInTimeZone(testDate, "HH:mm", "Europe/London");

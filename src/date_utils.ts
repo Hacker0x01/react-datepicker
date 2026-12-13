@@ -73,7 +73,11 @@ interface DateFnsTz {
     date: Date | number | string,
     timeZone: string,
     formatStr: string,
-    options?: { locale?: DateFnsLocale },
+    options?: {
+      locale?: DateFnsLocale;
+      useAdditionalWeekYearTokens?: boolean;
+      useAdditionalDayOfYearTokens?: boolean;
+    },
   ) => string;
 }
 
@@ -196,12 +200,14 @@ export function formatInTimeZone(
   timeZone?: TimeZone,
   locale?: DateFnsLocale,
 ): string {
+  const options = {
+    locale,
+    useAdditionalWeekYearTokens: true,
+    useAdditionalDayOfYearTokens: true,
+  };
+
   if (!timeZone) {
-    return format(date, formatStr, {
-      locale,
-      useAdditionalWeekYearTokens: true,
-      useAdditionalDayOfYearTokens: true,
-    });
+    return format(date, formatStr, options);
   }
 
   const tz = getDateFnsTz();
@@ -212,14 +218,10 @@ export function formatInTimeZone(
           "Please install it: npm install date-fns-tz",
       );
     }
-    return format(date, formatStr, {
-      locale,
-      useAdditionalWeekYearTokens: true,
-      useAdditionalDayOfYearTokens: true,
-    });
+    return format(date, formatStr, options);
   }
 
-  return tz.formatInTimeZone(date, timeZone, formatStr, { locale });
+  return tz.formatInTimeZone(date, timeZone, formatStr, options);
 }
 
 /**
