@@ -1481,6 +1481,38 @@ describe("DatePicker", () => {
       formatDate(data.copyM, data.testFormat),
     );
   });
+  it("should handle onDayKeyDown End with calendarStartDay", () => {
+    const date = new Date(2024, 4, 15);
+    const data = getOnInputKeyDownStuff({
+      selected: date,
+      preSelection: date,
+      calendarStartDay: 1,
+    });
+    fireEvent.keyDown(data.dateInput, getKey(KeyType.ArrowDown));
+    const selectedDayNode = getSelectedDayNode(data.container);
+    expect(selectedDayNode).toBeTruthy();
+    fireEvent.keyDown(selectedDayNode!, getKey(KeyType.End));
+    expect(data.instance.state.preSelection).toBeTruthy();
+    expect(formatDate(data.instance.state.preSelection!, data.testFormat)).toBe(
+      "2024-05-19",
+    );
+  });
+  it("should handle onDayKeyDown End with a locale whose week starts on Monday", () => {
+    const date = new Date(2024, 4, 15);
+    const data = getOnInputKeyDownStuff({
+      selected: date,
+      preSelection: date,
+      locale: enGB,
+    });
+    fireEvent.keyDown(data.dateInput, getKey(KeyType.ArrowDown));
+    const selectedDayNode = getSelectedDayNode(data.container);
+    expect(selectedDayNode).toBeTruthy();
+    fireEvent.keyDown(selectedDayNode!, getKey(KeyType.End));
+    expect(data.instance.state.preSelection).toBeTruthy();
+    expect(formatDate(data.instance.state.preSelection!, data.testFormat)).toBe(
+      "2024-05-19",
+    );
+  });
   it("should handle onDayKeyDown Home", () => {
     const data = getOnInputKeyDownStuff();
     fireEvent.keyDown(data.dateInput, getKey(KeyType.ArrowDown));
