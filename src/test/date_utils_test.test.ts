@@ -901,6 +901,30 @@ describe("date_utils", () => {
   });
 
   describe("isTimeInDisabledRange", () => {
+    it("keeps both limits selectable when the clock ticks during comparison", () => {
+      const minTime = new Date(2025, 0, 1, 9);
+      const maxTime = new Date(2025, 0, 1, 17);
+      const RealDate = Date;
+      let now = new Date(2025, 0, 1, 12).getTime();
+      const clock = jest
+        .spyOn(global, "Date")
+        .mockImplementation(
+          (value?: string | number | Date) => new RealDate(value ?? now++),
+        );
+
+      try {
+        expect(isTimeInDisabledRange(minTime, { minTime, maxTime })).toBe(
+          false,
+        );
+        now = new RealDate(2025, 0, 1, 12, 0, 0, 999).getTime();
+        expect(isTimeInDisabledRange(maxTime, { minTime, maxTime })).toBe(
+          false,
+        );
+      } finally {
+        clock.mockRestore();
+      }
+    });
+
     it("should tell if time is in disabled range", () => {
       const date = newDate("2016-03-15");
       let time = setHours(date, 1);
