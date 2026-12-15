@@ -1326,20 +1326,18 @@ export function isTimeInDisabledRange(
   if (!minTime || !maxTime) {
     throw new Error("Both minTime and maxTime props required");
   }
-  let baseTime = newDate();
-  baseTime = setHours(baseTime, getHours(time));
-  baseTime = setMinutes(baseTime, getMinutes(time));
-  baseTime = setSeconds(baseTime, getSeconds(time));
+  // Share one clock reading so milliseconds cannot shift an inclusive boundary.
+  const today = newDate();
+  const onToday = (date: Date) =>
+    setTime(today, {
+      hour: getHours(date),
+      minute: getMinutes(date),
+      second: getSeconds(date),
+    });
 
-  let min = newDate();
-  min = setHours(min, getHours(minTime));
-  min = setMinutes(min, getMinutes(minTime));
-  min = setSeconds(min, getSeconds(minTime));
-
-  let max = newDate();
-  max = setHours(max, getHours(maxTime));
-  max = setMinutes(max, getMinutes(maxTime));
-  max = setSeconds(max, getSeconds(maxTime));
+  const baseTime = onToday(time);
+  const min = onToday(minTime);
+  const max = onToday(maxTime);
 
   let valid;
   try {
