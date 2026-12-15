@@ -847,6 +847,7 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
         const navDate = parseDateForNavigation(
           value,
           this.state.preSelection ?? undefined,
+          this.props.locale,
         );
         // Only update preSelection if navDate is valid and within min/max bounds
         if (

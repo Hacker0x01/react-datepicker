@@ -1,7 +1,7 @@
 import { render, waitFor, fireEvent } from "@testing-library/react";
 import { act } from "react";
 import { userEvent } from "@testing-library/user-event";
-import { enUS, enGB } from "date-fns/locale";
+import { enUS, enGB, ptBR } from "date-fns/locale";
 import React, { useState } from "react";
 import { OUTSIDE_CLICK_IGNORE_CLASS } from "../calendar";
 
@@ -2609,6 +2609,85 @@ describe("DatePicker", () => {
     // Calendar should navigate to March 2014
     expect(instance!.state.preSelection?.getFullYear()).toBe(2014);
     expect(instance!.state.preSelection?.getMonth()).toBe(2); // March (0-indexed)
+  });
+  it("should take the month from a month name when the input contains one", () => {
+    let instance: DatePicker | null = null;
+
+    render(
+      <DatePicker
+        ref={(node) => {
+          instance = node;
+        }}
+        selected={newDate("2024-06-15")}
+        onChange={jest.fn()}
+        dateFormat="MM/dd/yyyy"
+        strictParsing
+        open
+      />,
+    );
+    expect(instance).toBeTruthy();
+
+    fireEvent.change(instance!.input!, {
+      target: {
+        value: "10 Apr 2021",
+      },
+    });
+
+    expect(instance!.state.preSelection?.getFullYear()).toBe(2021);
+    expect(instance!.state.preSelection?.getMonth()).toBe(3); // April, not October
+  });
+  it("should take the month name from the locale", () => {
+    let instance: DatePicker | null = null;
+
+    render(
+      <DatePicker
+        ref={(node) => {
+          instance = node;
+        }}
+        selected={newDate("2024-06-15")}
+        onChange={jest.fn()}
+        dateFormat="dd/MM/yyyy"
+        locale={ptBR}
+        strictParsing
+        open
+      />,
+    );
+    expect(instance).toBeTruthy();
+
+    fireEvent.change(instance!.input!, {
+      target: {
+        value: "10 dezembro 2021",
+      },
+    });
+
+    expect(instance!.state.preSelection?.getFullYear()).toBe(2021);
+    expect(instance!.state.preSelection?.getMonth()).toBe(11); // December
+  });
+  it("should not take a number next to a word as the month", () => {
+    let instance: DatePicker | null = null;
+
+    render(
+      <DatePicker
+        ref={(node) => {
+          instance = node;
+        }}
+        selected={newDate("2024-06-15")}
+        onChange={jest.fn()}
+        dateFormat="MM/dd/yyyy"
+        strictParsing
+        open
+      />,
+    );
+    expect(instance).toBeTruthy();
+
+    fireEvent.change(instance!.input!, {
+      target: {
+        value: "10 xyz 2021",
+      },
+    });
+
+    expect(instance!.state.preSelection?.getFullYear()).toBe(2021);
+    expect(instance!.state.preSelection?.getMonth()).toBe(5); // June preserved from refDate
   });
   it("should not update calendar view when typing text without a valid year", () => {
     let instance: DatePicker | null = null;
