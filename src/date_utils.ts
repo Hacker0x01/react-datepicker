@@ -341,13 +341,19 @@ export function parseDate(
  * information is available (year, month) from a partial input,
  * returning a date suitable for navigating the calendar view.
  *
+ * When the input contains words, the month is only taken from a word
+ * that is a month name in the locale. A number next to a word is more
+ * likely a day, as in "10 Apr 2021".
+ *
  * @param value - The date string to parse.
  * @param refDate - The reference date to use for missing components.
+ * @param locale - The locale used to recognize month names.
  * @returns - A date for navigation or null if no date info could be extracted.
  */
 export function parseDateForNavigation(
   value: string,
   refDate: Date = newDate(),
+  locale?: Locale,
 ): Date | null {
   if (!value) return null;
 
@@ -357,16 +363,36 @@ export function parseDateForNavigation(
 
   const year = parseInt(yearMatch[1], 10);
 
-  // Try to extract a month (1-12) from the input
-  // Look for patterns like "03/", "/03", "03-", "-03" or standalone "03" at start
-  const monthMatch = value.match(/(?:^|[/\-\s])?(0?[1-9]|1[0-2])(?:[/\-\s]|$)/);
-  const month =
-    monthMatch && monthMatch[1]
-      ? parseInt(monthMatch[1], 10) - 1
-      : refDate.getMonth();
+  const words = value.match(/[^\d\s/.,:-]+/g);
+  const month = words
+    ? findMonthName(words, refDate, locale)
+    : findNumericMonth(value);
 
   // Return a date with the extracted year and month, using day 1
-  return new Date(year, month, 1);
+  return new Date(year, month ?? refDate.getMonth(), 1);
+}
+
+function findMonthName(
+  words: string[],
+  refDate: Date,
+  locale?: Locale,
+): number | undefined {
+  const localeObj = getLocaleObject(locale ?? getDefaultLocale());
+  for (const word of words) {
+    for (const monthFormat of ["MMMM", "MMM", "LLLL", "LLL"]) {
+      const date = parse(word, monthFormat, refDate, { locale: localeObj });
+      if (isValidDate(date)) return date.getMonth();
+    }
+  }
+  return undefined;
+}
+
+function findNumericMonth(value: string): number | undefined {
+  // Look for patterns like "03/", "/03", "03-", "-03" or standalone "03" at start
+  const monthMatch = value.match(/(?:^|[/\-\s])?(0?[1-9]|1[0-2])(?:[/\-\s]|$)/);
+  return monthMatch && monthMatch[1]
+    ? parseInt(monthMatch[1], 10) - 1
+    : undefined;
 }
 
 // ** Date "Reflection" **
