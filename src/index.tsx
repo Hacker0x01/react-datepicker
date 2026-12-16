@@ -218,6 +218,7 @@ export type DatePickerProps = OmitUnion<
     autoFocus?: boolean;
     placeholderText?: string;
     autoComplete?: string;
+    inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
     title?: string;
     required?: boolean;
     tabIndex?: number;
@@ -1905,6 +1906,9 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
       placeholder: this.props.placeholderText,
       disabled: this.props.disabled,
       autoComplete: this.props.autoComplete,
+      ...(this.props.inputMode !== undefined && {
+        inputMode: this.props.inputMode,
+      }),
       className: clsx(customInput.props.className, className),
       title: this.props.title,
       readOnly: this.props.readOnly,

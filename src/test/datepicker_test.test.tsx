@@ -136,6 +136,32 @@ describe("DatePicker", () => {
     }
   });
 
+  it("forwards inputMode to the input without preventing the calendar from opening", () => {
+    const { getByRole } = render(
+      <DatePicker inputMode="none" onChange={jest.fn()} />,
+    );
+    const input = getByRole("textbox");
+
+    expect(input.getAttribute("inputmode")).toBe("none");
+    fireEvent.focus(input);
+    expect(getByRole("dialog")).toBeTruthy();
+  });
+
+  it("preserves a custom input's inputMode unless explicitly overridden", () => {
+    const { getByRole, rerender } = render(
+      <DatePicker customInput={<input inputMode="numeric" />} />,
+    );
+    expect(getByRole("textbox").getAttribute("inputmode")).toBe("numeric");
+
+    rerender(
+      <DatePicker
+        inputMode="none"
+        customInput={<input inputMode="numeric" />}
+      />,
+    );
+    expect(getByRole("textbox").getAttribute("inputmode")).toBe("none");
+  });
+
   it("does not trigger selection changes when readOnly", () => {
     const onChange = jest.fn();
     const { instance } = renderDatePickerWithRef({

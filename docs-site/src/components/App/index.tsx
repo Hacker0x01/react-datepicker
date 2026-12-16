@@ -31,6 +31,7 @@ const Example: React.FC = () => {
         setIsOpen(false);
       }}
       onInputClick={() => setIsOpen(true)}
+      inputMode="none"
     />
   );
 };
