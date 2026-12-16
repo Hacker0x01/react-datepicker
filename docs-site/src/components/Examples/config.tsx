@@ -61,6 +61,7 @@ import InjectTimes from "../../examples/ts/injectTimes?raw";
 import Inline from "../../examples/ts/inline?raw";
 import InlineDisabled from "../../examples/ts/disabledInline?raw";
 import InlineVisible from "../../examples/ts/inlineVisible?raw";
+import InputMode from "../../examples/ts/inputMode?raw";
 import TimeInput from "../../examples/ts/timeInput?raw";
 import Locale from "../../examples/ts/locale?raw";
 import LocaleWithTime from "../../examples/ts/localeWithTime?raw";
@@ -491,6 +492,12 @@ export const EXAMPLE_CONFIG: IExampleConfig[] = [
   {
     title: "Read-Only Datepicker",
     component: ReadOnly,
+  },
+  {
+    title: "Hide Mobile Keyboard",
+    description:
+      'Use inputMode="none" to suppress the on-screen keyboard on supported mobile devices while allowing date selection.',
+    component: InputMode,
   },
   {
     title: "Select Time",

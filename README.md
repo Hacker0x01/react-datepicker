@@ -60,6 +60,9 @@ You can use `onSelect` event handler which fires each time some calendar date ha
 
 `onClickOutside` handler may be useful to close datepicker in `inline` mode
 
+Use `inputMode="none"` to suppress the on-screen keyboard on supported mobile
+devices while still allowing the calendar to open.
+
 See [here](https://github.com/Hacker0x01/react-datepicker/blob/main/docs/datepicker.md) for a full list of props that may be passed to the component. Examples are given on the [main website](https://hacker0x01.github.io/react-datepicker).
 
 ### Working with Examples
