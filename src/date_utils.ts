@@ -1622,7 +1622,7 @@ export function getHolidaysMap(
     if (
       "className" in classNamesObj &&
       classNamesObj["className"] === defaultClassName &&
-      arraysAreEqual(classNamesObj["holidayNames"], [holidayName])
+      classNamesObj["holidayNames"].includes(holidayName)
     ) {
       return;
     }
