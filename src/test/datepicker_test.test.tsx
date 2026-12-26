@@ -5860,6 +5860,26 @@ describe("DatePicker", () => {
       expect(container.querySelector(".react-datepicker")).not.toBeNull();
     });
 
+    it("should show each distinct holiday name only once", () => {
+      const holidays = ["Holiday A", "Holiday B", "Holiday A", "Holiday B"].map(
+        (holidayName) => ({ date: "2024-01-15", holidayName }),
+      );
+      const { container } = render(
+        <DatePicker
+          selected={new Date(2024, 0, 15)}
+          onChange={() => {}}
+          holidays={holidays}
+          inline
+        />,
+      );
+      const day = container.querySelector(
+        ".react-datepicker__day--015:not(.react-datepicker__day--outside-month)",
+      );
+      expect(day?.querySelector(".overlay")?.textContent).toBe(
+        "Holiday A, Holiday B",
+      );
+    });
+
     it("should apply holiday class to correct date regardless of timezone (issue #6105)", () => {
       // This test verifies that holidays specified as ISO date strings (YYYY-MM-DD)
       // are displayed on the correct date. The bug was that new Date("YYYY-MM-DD")

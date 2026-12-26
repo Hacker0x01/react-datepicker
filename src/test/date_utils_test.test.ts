@@ -1482,6 +1482,34 @@ describe("date_utils", () => {
         },
       ];
       expect([...getHolidaysMap(holidayDates).keys()]).toHaveLength(1);
+      expect(
+        getHolidaysMap(holidayDates).get("08.15.2023")?.holidayNames,
+      ).toEqual(["India's Independence Day"]);
+    });
+
+    it("should keep distinct holiday names in order without repeating them", () => {
+      const date = new Date(2023, 7, 15);
+      const holidayDates = [
+        "Holiday A",
+        "Holiday B",
+        "Holiday A",
+        "Holiday C",
+        "Holiday B",
+      ].map((holidayName) => ({ date, holidayName }));
+      expect(
+        getHolidaysMap(holidayDates).get("08.15.2023")?.holidayNames,
+      ).toEqual(["Holiday A", "Holiday B", "Holiday C"]);
+    });
+
+    it("should retain a single empty holiday name without repeating it", () => {
+      const date = new Date(2023, 7, 15);
+      const holidayDates = ["", "Holiday A", ""].map((holidayName) => ({
+        date,
+        holidayName,
+      }));
+      expect(
+        getHolidaysMap(holidayDates).get("08.15.2023")?.holidayNames,
+      ).toEqual(["", "Holiday A"]);
     });
   });
 
