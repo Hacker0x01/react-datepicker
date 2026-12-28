@@ -2865,6 +2865,20 @@ describe("DatePicker", () => {
     expect(onClickOutsideSpy).toHaveBeenCalledTimes(1);
   });
 
+  it("stays closed when an outside mousedown and input blur are batched", () => {
+    const { container } = render(<DatePicker />);
+    const input = safeQuerySelector(container, "input");
+    fireEvent.focus(input);
+    expect(container.querySelector(".react-datepicker")).not.toBeNull();
+
+    act(() => {
+      fireEvent.mouseDown(document.body);
+      fireEvent.blur(input);
+    });
+
+    expect(container.querySelector(".react-datepicker")).toBeNull();
+  });
+
   it("should not close date picker when onClickOutside calls preventDefault", () => {
     const onClickOutside = (event: MouseEvent) => {
       event.preventDefault();
