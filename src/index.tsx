@@ -952,7 +952,7 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
       selectsRange ||
       selectsMultiple
     ) {
-      if (changedDate !== null) {
+      if (date !== null && changedDate !== null) {
         // Preserve previously selected time if only date is currently being changed
         if (
           this.props.selected &&
@@ -961,11 +961,15 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
               !this.props.showTimeSelectOnly &&
               !this.props.showTimeInput))
         ) {
-          changedDate = setTime(changedDate, {
-            hour: getHours(this.props.selected),
-            minute: getMinutes(this.props.selected),
-            second: getSeconds(this.props.selected),
-          });
+          const selected = toZonedTime(this.props.selected, timeZone);
+          changedDate = fromZonedTime(
+            setTime(date, {
+              hour: getHours(selected),
+              minute: getMinutes(selected),
+              second: getSeconds(selected),
+            }),
+            timeZone,
+          );
         }
 
         // If minTime is present then set the time to minTime

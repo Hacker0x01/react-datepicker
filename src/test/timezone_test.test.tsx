@@ -270,6 +270,39 @@ describe("Timezone utility functions - integration", () => {
 });
 
 describe("DatePicker with timeZone prop", () => {
+  it.each([
+    ["2025-01-15T02:00:00Z", "14", "2025-01-15T02:00:00Z"],
+    ["2025-03-09T02:37:42Z", "9", "2025-03-10T01:37:42Z"],
+  ])(
+    "preserves the selected time in the calendar timezone from %s",
+    (initialDate, dayOfMonth, expectedDate) => {
+      const onChange = jest.fn();
+      const { container, getByRole } = render(
+        <DatePicker
+          selected={new Date(initialDate)}
+          onChange={onChange}
+          timeZone="America/New_York"
+          allowSameDay
+        />,
+      );
+
+      fireEvent.focus(getByRole("textbox"));
+      const days = container.querySelectorAll(
+        ".react-datepicker__day:not(.react-datepicker__day--outside-month)",
+      );
+      const day = Array.from(days).find(
+        (day) => day.textContent === dayOfMonth,
+      );
+      expect(day).toBeDefined();
+      fireEvent.click(day!);
+
+      expect(onChange).toHaveBeenCalledWith(
+        new Date(expectedDate),
+        expect.anything(),
+      );
+    },
+  );
+
   it("should render DatePicker with timeZone prop", () => {
     const { container } = render(
       <DatePicker
