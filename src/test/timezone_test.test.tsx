@@ -818,6 +818,25 @@ describe("DatePicker with timeZone prop", () => {
     expect(selectedDate?.getUTCDate()).toBe(26);
   });
 
+  it("keeps the selected day enabled when minDate is the selected instant", () => {
+    const now = new Date("2025-01-15T02:00:00Z");
+    const { container } = render(
+      <DatePicker
+        selected={now}
+        minDate={now}
+        onChange={() => {}}
+        timeZone="America/New_York"
+      />,
+    );
+
+    fireEvent.focus(container.querySelector("input")!);
+
+    const selectedDay = container.querySelector(
+      ".react-datepicker__day--selected",
+    )!;
+    expect(selectedDay.getAttribute("aria-disabled")).toBe("false");
+  });
+
   // Test for selectsMultiple with timezone
   it("should correctly display and select multiple dates with timezone", () => {
     // Dec 26 00:00 Kiritimati = Dec 25 10:00 UTC

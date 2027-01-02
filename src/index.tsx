@@ -930,7 +930,10 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
         return;
       }
     } else {
-      if (changedDate !== null && isDayDisabled(changedDate, this.props)) {
+      if (
+        date !== null &&
+        isDayDisabled(date, { ...this.props, ...this.getZonedDateFilters() })
+      ) {
         return;
       }
     }
@@ -1730,6 +1733,18 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
     this.setState({ monthSelectedIn });
   };
 
+  getZonedDateFilters = () => {
+    const { timeZone, minDate, maxDate, includeDates } = this.props;
+    if (!timeZone) {
+      return { minDate, maxDate, includeDates };
+    }
+    return {
+      minDate: minDate && toZonedTime(minDate, timeZone),
+      maxDate: maxDate && toZonedTime(maxDate, timeZone),
+      includeDates: includeDates?.map((date) => toZonedTime(date, timeZone)),
+    };
+  };
+
   renderCalendar = () => {
     if (!this.props.inline && !this.isCalendarOpen()) {
       return null;
@@ -1764,6 +1779,7 @@ export class DatePicker extends Component<DatePickerProps, DatePickerState> {
         startDate={zonedStartDate}
         endDate={zonedEndDate}
         selectedDates={zonedSelectedDates}
+        {...this.getZonedDateFilters()}
         setOpen={this.setOpen}
         dateFormat={
           this.props.dateFormatCalendar ??
